@@ -17,6 +17,8 @@ jobs:
       - name: Prepare Android export environment
         run: |
           set -eux
+          apt-get update
+          apt-get install -y curl unzip openjdk-17-jdk-headless
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
           curl -L --fail --retry 3 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           mkdir -p /tmp/godot-templates
