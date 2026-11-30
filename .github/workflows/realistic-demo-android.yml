@@ -1,0 +1,29 @@
+name: Build RealisticDemo Android APK
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'RealisticDemo/**'
+      - '.github/workflows/realistic-demo-android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import Godot project
+        working-directory: RealisticDemo
+        run: godot --headless --editor --path . --import
+      - name: Export Android APK
+        working-directory: RealisticDemo
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/RealisticDemo.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RealisticDemo-apk
+          path: RealisticDemo/build/RealisticDemo.apk
+          if-no-files-found: error
