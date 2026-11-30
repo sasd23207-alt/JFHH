@@ -1,0 +1,26 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download free CC0 textures
+        continue-on-error: true
+        run: bash tools/fetch_assets.sh
+      - name: Import assets
+        run: godot --headless --verbose --import || true
+      - name: Export APK
+        run: |
+          mkdir -p build
+          godot --headless --verbose --export-debug "Android" build/RealisticDemo.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RealisticDemo-apk
+          path: build/RealisticDemo.apk
